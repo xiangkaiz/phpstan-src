@@ -5,42 +5,42 @@ namespace PHPStan\Analyser;
 use Fiber;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
-use PHPStan\Analyser\Fiber\BeforeScopeForExprRequest;
+use PHPStan\Analyser\Fiber\ExpressionResultRequest;
 use PHPStan\Analyser\Fiber\ParkFiberRequest;
 use SplObjectStorage;
 
 final class ExpressionResultStorage
 {
 
-	/** @var SplObjectStorage<Expr, Scope> */
-	private SplObjectStorage $scopes;
+	/** @var SplObjectStorage<Expr, ExpressionResult> */
+	private SplObjectStorage $exprResults;
 
-	/** @var array<array{fiber: Fiber<mixed, Scope|array{callable(Node $node, Scope $scope): void, Node, Scope}, null, BeforeScopeForExprRequest|ParkFiberRequest>, request: BeforeScopeForExprRequest}> */
+	/** @var array<array{fiber: Fiber<mixed, ExpressionResult|array{callable(Node $node, Scope $scope): void, Node, MutatingScope}, null, ExpressionResultRequest|ParkFiberRequest>, request: ExpressionResultRequest}> */
 	public array $pendingFibers = [];
 
-	/** @var list<Fiber<mixed, Scope|array{callable(Node $node, Scope $scope): void, Node, Scope}, null, BeforeScopeForExprRequest|ParkFiberRequest>> */
+	/** @var list<Fiber<mixed, ExpressionResult|array{callable(Node $node, Scope $scope): void, Node, MutatingScope}, null, ExpressionResultRequest|ParkFiberRequest>> */
 	public array $parkedFibers = [];
 
 	public function __construct()
 	{
-		$this->scopes = new SplObjectStorage();
+		$this->exprResults = new SplObjectStorage();
 	}
 
 	public function duplicate(): self
 	{
 		$new = new self();
-		$new->scopes->addAll($this->scopes);
+		$new->exprResults->addAll($this->exprResults);
 		return $new;
 	}
 
-	public function storeBeforeScope(Expr $expr, Scope $scope): void
+	public function storeExpressionResult(Expr $expr, ExpressionResult $expressionResult): void
 	{
-		$this->scopes[$expr] = $scope;
+		$this->exprResults[$expr] = $expressionResult;
 	}
 
-	public function findBeforeScope(Expr $expr): ?Scope
+	public function findExpressionResult(Expr $expr): ?ExpressionResult
 	{
-		return $this->scopes[$expr] ?? null;
+		return $this->exprResults[$expr] ?? null;
 	}
 
 }
