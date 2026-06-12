@@ -91,6 +91,9 @@ final class TypeSpecifier
 
 		/** @var ExprHandler<Expr> $exprHandler */
 		foreach ($this->container->getServicesByTag(ExprHandler::EXTENSION_TAG) as $exprHandler) {
+			if (!$exprHandler instanceof TypeResolvingExprHandler) {
+				continue;
+			}
 			if (!$exprHandler->supports($expr)) {
 				continue;
 			}

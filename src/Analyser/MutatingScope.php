@@ -986,6 +986,9 @@ class MutatingScope implements Scope, NodeCallbackInvoker, CollectedDataEmitter
 
 		/** @var ExprHandler<Expr> $exprHandler */
 		foreach ($this->container->getServicesByTag(ExprHandler::EXTENSION_TAG) as $exprHandler) {
+			if (!$exprHandler instanceof TypeResolvingExprHandler) {
+				continue;
+			}
 			if (!$exprHandler->supports($node)) {
 				continue;
 			}
