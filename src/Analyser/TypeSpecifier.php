@@ -91,14 +91,22 @@ final class TypeSpecifier
 
 		/** @var ExprHandler<Expr> $exprHandler */
 		foreach ($this->container->getServicesByTag(ExprHandler::EXTENSION_TAG) as $exprHandler) {
-			if (!$exprHandler instanceof TypeResolvingExprHandler) {
-				continue;
-			}
 			if (!$exprHandler->supports($expr)) {
 				continue;
 			}
 
-			return $exprHandler->specifyTypes($this, $scope, $expr, $context);
+			if ($exprHandler instanceof TypeResolvingExprHandler) {
+				return $exprHandler->specifyTypes($this, $scope, $expr, $context);
+			}
+
+			if ($scope instanceof MutatingScope) {
+				$specifiedTypes = $scope->specifyTypesOfNewWorldHandlerNode($expr, $context);
+				if ($specifiedTypes !== null) {
+					return $specifiedTypes;
+				}
+			}
+
+			break;
 		}
 
 		return $this->specifyDefaultTypes($scope, $expr, $context);
