@@ -998,6 +998,14 @@ class MutatingScope implements Scope, NodeCallbackInvoker, CollectedDataEmitter
 			return $this->expressionTypes[$exprString]->getType();
 		}
 
+		// NodeScopeResolver intercepts a first-class callable CallLike before the
+		// ExprHandler loop - no handler supports the original node, its closure
+		// type lives on the stored result's typeCallback (see the *CallableNode
+		// handlers), mirroring TypeSpecifier::specifyTypesInCondition().
+		if ($node instanceof Expr\CallLike && $node->isFirstClassCallable()) {
+			return $this->resolveTypeOfNewWorldHandlerNode($node);
+		}
+
 		/** @var ExprHandler<Expr> $exprHandler */
 		foreach ($this->container->getServicesByTag(ExprHandler::EXTENSION_TAG) as $exprHandler) {
 			if (!$exprHandler->supports($node)) {
